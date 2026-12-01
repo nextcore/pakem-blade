@@ -6,6 +6,12 @@ Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/
 
 ---
 
+## [1.1.1] - 2026-12-02
+
+### 🔄 Pengalihan Jalur Default ke Compiler V2
+- Mengalihkan implementasi internal `BladeEngine::render()` dan `BladeEngine::render_string()` untuk langsung memakai pipeline Pakem Blade V2 (`Lexer -> Parser -> AST -> Renderer`).
+- Menyesuaikan evaluasi `@auth`/`@guest` (`context.eval_truthy`) dan pemformatan angka bulat `Value::Number` pada `@eval_is` agar 100% paritas dengan perilaku V1 (43/43 unit test lulus).
+
 ## [1.1.0] - 2026-12-02
 
 ### ⚡ Pakem Blade Compiler V2 (Lexer, Parser, AST, Cache & Renderer)
