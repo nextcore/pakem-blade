@@ -1394,37 +1394,28 @@ impl BladeEngine {
         }
     }
 
-    /// Render template menggunakan nama file atau format dot-notation (misal: "auth.login" atau "layouts/app.blade.rs")
+    /// Render template menggunakan nama file atau format dot-notation (misal: "auth.login" atau "layouts/app.blade.rs").
+    /// Secara internal menggunakan pipeline Pakem Blade V2 (Lexer -> Parser -> AST -> Renderer).
     pub fn render(&self, template_name: &str, context: &BladeContext) -> String {
-        let clean = template_name.replace('\\', "/");
-        let raw = self.templates.get(&clean)
-            .or_else(|| {
-                if !clean.ends_with(".blade.rs") && !clean.ends_with(".html") {
-                    let with_blade = format!("{}.blade.rs", clean.replace('.', "/"));
-                    self.templates.get(&with_blade)
-                } else {
-                    None
-                }
-            })
-            .or_else(|| {
-                let dotted = clean.replace('/', ".");
-                self.templates.get(&dotted)
-            });
-
-        let raw = match raw {
-            Some(content) => content.clone(),
-            None => {
+        match renderer::render_named_v2(self, template_name, context) {
+            Ok(html) => html,
+            Err(e) if e.kind == lexer::BladeErrorKind::TemplateNotFound => {
                 let keys = self.templates.keys().cloned().collect::<Vec<_>>();
-                return format!("Template error: Template '{}' not found. Available templates: {:?}", template_name, keys);
+                format!(
+                    "Template error: Template '{}' not found. Available templates: {:?}",
+                    template_name, keys
+                )
             }
-        };
-
-        self.process_template(&raw, context, 0)
+            Err(e) => format!("<!-- Blade Error: {} -->", e),
+        }
     }
 
-    /// Render string template secara langsung tanpa membaca file
+    /// Render string template secara langsung tanpa membaca file menggunakan pipeline Pakem Blade V2.
     pub fn render_string(&self, content: &str, context: &BladeContext) -> String {
-        self.process_template(content, context, 0)
+        match renderer::render_source_v2(self, content, context) {
+            Ok(html) => html,
+            Err(e) => format!("<!-- Blade Error: {} -->", e),
+        }
     }
 
     /// Render template menggunakan pipeline Pakem Blade V2 (Lexer -> Parser -> AST -> Renderer).

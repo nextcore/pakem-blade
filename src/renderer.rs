@@ -574,8 +574,8 @@ fn eval_conditional_branch(
             let key = strip_quotes(cond);
             sections.is_some_and(|m| m.contains_key(key))
         }
-        ConditionalKind::Auth => context.get("user").is_some_and(|v| !v.is_null()),
-        ConditionalKind::Guest => !context.get("user").is_some_and(|v| !v.is_null()),
+        ConditionalKind::Auth => context.eval_truthy("auth"),
+        ConditionalKind::Guest => context.eval_truthy("guest"),
         ConditionalKind::Can => context.check_user_can(strip_quotes(cond)),
         ConditionalKind::Cannot => !context.check_user_can(strip_quotes(cond)),
         ConditionalKind::Role => context.check_user_has_role(strip_quotes(cond)),
@@ -943,7 +943,19 @@ fn render_inline_directive(
                     .eval_is_script(script_path, func_name, &args_vec)
                 {
                     Ok(Value::String(s)) => out.push_str(&s),
-                    Ok(Value::Number(n)) => out.push_str(&n.to_string()),
+                    Ok(Value::Number(n)) => {
+                        if let Some(i) = n.as_i64() {
+                            out.push_str(&i.to_string());
+                        } else if let Some(f) = n.as_f64() {
+                            if f.fract() == 0.0 {
+                                out.push_str(&(f as i64).to_string());
+                            } else {
+                                out.push_str(&f.to_string());
+                            }
+                        } else {
+                            out.push_str(&n.to_string());
+                        }
+                    }
                     Ok(Value::Bool(b)) => out.push_str(&b.to_string()),
                     Ok(Value::Null) => {}
                     Ok(other) => out.push_str(&other.to_string()),
