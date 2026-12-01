@@ -1,3 +1,9 @@
+pub mod ast;
+pub mod cache;
+pub mod lexer;
+pub mod parser;
+pub mod renderer;
+
 use regex::Regex;
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
@@ -1419,6 +1425,34 @@ impl BladeEngine {
     /// Render string template secara langsung tanpa membaca file
     pub fn render_string(&self, content: &str, context: &BladeContext) -> String {
         self.process_template(content, context, 0)
+    }
+
+    /// Render template menggunakan pipeline Pakem Blade V2 (Lexer -> Parser -> AST -> Renderer).
+    pub fn render_v2(
+        &self,
+        template_name: &str,
+        context: &BladeContext,
+    ) -> Result<String, lexer::BladeError> {
+        renderer::render_named_v2(self, template_name, context)
+    }
+
+    /// Render string template secara langsung menggunakan pipeline Pakem Blade V2.
+    pub fn render_string_v2(
+        &self,
+        content: &str,
+        context: &BladeContext,
+    ) -> Result<String, lexer::BladeError> {
+        renderer::render_source_v2(self, content, context)
+    }
+
+    /// Render template bernama menggunakan [`cache::TemplateCache`] tanpa lex/parse ulang pada cache hit.
+    pub fn render_cached_v2(
+        &self,
+        template_name: &str,
+        cache: &cache::TemplateCache,
+        context: &BladeContext,
+    ) -> Result<String, lexer::BladeError> {
+        renderer::render_cached_v2(self, template_name, cache, context)
     }
 
     /// Pipeline utama pemrosesan template Blade

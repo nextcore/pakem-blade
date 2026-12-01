@@ -6,6 +6,20 @@ Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/
 
 ---
 
+## [1.1.0] - 2026-12-02
+
+### ⚡ Pakem Blade Compiler V2 (Lexer, Parser, AST, Cache & Renderer)
+- Menambahkan arsitektur compiler V2 terstruktur (`lexer`, `ast`, `parser`, `renderer`, `cache`) secara paralel di samping engine regex lama:
+  - `lexer::tokenize`: single-pass zero-copy scanner dengan `Span` (`line:col` UTF-8), balanced delimiters, dan proteksi email/CSS `@at-rule`.
+  - `parser::parse`: parser AST deterministik tanpa `panic!` dengan diagnostik `BladeError` terstruktur.
+  - `cache::TemplateCache`: cache terkompilasi berversi (`CACHE_FORMAT_VERSION = 1`), FNV-1a `source_hash`, mode `Development` & `Production`, serta pelacakan dependensi otomatis.
+  - `renderer`: `BladeEngine::render_v2()`, `render_string_v2()`, `render_cached_v2()`, *fast-path* HTML escaping, dan validasi anti *path-traversal* (`InvalidTemplatePath`).
+- **Benchmark Criterion (`benches/blade_bench.rs`)** — `v2_warm_cached` vs `v1_regex`:
+  - `01_interpolation`: **3.36 µs** vs 17.37 µs (**5.17× lebih cepat**)
+  - `02_conditionals_nested`: **4.28 µs** vs 58.91 µs (**13.76× lebih cepat**)
+  - `03_loop_50_items`: **1.12 ms** vs 2.23 ms (**2.00× lebih cepat**)
+  - `04_layout_component_include`: **11.97 µs** vs 99.62 µs (**8.32× lebih cepat**)
+
 ## [1.0.5] - 2026-11-27
 
 ### 🚀 Standalone Crate Extraction & Crates.io Release
