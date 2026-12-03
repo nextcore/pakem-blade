@@ -6,6 +6,14 @@ Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/
 
 ---
 
+## [1.1.3] - 2026-12-03
+
+### 🧹 Pembersihan Engine Legacy & Zero Compiler Warnings
+- Menghapus sisa kode engine regex legacy yang sudah tidak terpakai setelah migrasi penuh ke pipeline V2 AST (54 `LazyLock<Regex>` statics dan metode pemrosesan lama).
+- Menghilangkan seluruh **56 compiler `dead_code` warnings** sehingga kompilasi lebih cepat dan binary lebih ramping.
+
+---
+
 ## [1.1.2] - 2026-12-03
 
 ### 🐛 Perbaikan Keamanan UTF-8 & Dokumentasi
