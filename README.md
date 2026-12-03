@@ -4,14 +4,14 @@
   <img src="https://raw.githubusercontent.com/pakem-rs/pakem/1.x/resources/images/logo.svg" alt="Pakem Framework Logo" width="120">
 </p>
 
-> **"Look like Laravel, Run at Rust Speed."**  
-> Pure, blazingly fast, and standalone Pakem Blade templating engine written natively in Rust.
+> **"Productivity · Performance · Safety · Simplicity"**  
+> Pure, AST-powered, and standalone Pakem Blade templating engine written natively in Rust.
 
 [![Crates.io](https://img.shields.io/crates/v/pakem-blade.svg)](https://crates.io/crates/pakem-blade)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Rust 2024](https://img.shields.io/badge/Rust-2024_Edition-orange.svg)](https://www.rust-lang.org/)
 
-`pakem-blade` menghadirkan sintaks Blade Laravel 100% native di Rust tanpa ketergantungan runtime PHP. Dapat digunakan langsung di framework web Rust populer seperti **Pakem Framework**, **Axum**, **Actix-web**, **Poem**, atau **Rocket**.
+`pakem-blade` adalah template engine AST 100% native di Rust tanpa ketergantungan runtime eksternal. Dirancang untuk rendering yang efisien, aman UTF-8, dan mudah digunakan langsung di **Pakem Framework**, **Axum**, **Actix-web**, **Poem**, atau **Rocket**.
 
 ---
 

@@ -568,7 +568,7 @@ impl BladeContext {
 
         // Operator ternary: cond ? expr1 : expr2
         if let Some(q_idx) = Self::find_token_outside_parens(expr, "?") {
-            if !expr[q_idx..].starts_with("??") && (q_idx == 0 || &expr[q_idx - 1..q_idx] != "?") {
+            if !expr[q_idx..].starts_with("??") && (q_idx == 0 || expr.as_bytes()[q_idx - 1] != b'?') {
                 if let Some(colon_rel) = Self::find_token_outside_parens(&expr[q_idx + 1..], ":") {
                     let colon_idx = q_idx + 1 + colon_rel;
                     let cond = expr[..q_idx].trim();
@@ -3502,6 +3502,18 @@ mod tests {
         assert!(html.contains("Active: YES"));
         assert!(html.contains("User: Super Admin"));
         assert!(html.contains("Flash: Data berhasil disimpan!"));
+    }
+
+    #[test]
+    fn test_blade_utf8_emoji_in_ternary_and_expressions() {
+        let engine = BladeEngine::new();
+        let tmpl = r#"{{ '🎉'? 'ok' : 'no' }} | {{ $ok ? '✅ Aktif' : '❌ Nonaktif' }} | {{ $empty ?? '🚀 Default' }}"#;
+        let mut ctx = BladeContext::new();
+        ctx.insert("ok", true);
+        let html = engine.render_string(tmpl, &ctx);
+        assert!(html.contains("ok"));
+        assert!(html.contains("✅ Aktif"));
+        assert!(html.contains("🚀 Default"));
     }
 }
 

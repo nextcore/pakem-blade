@@ -6,6 +6,13 @@ Format pencatatan mengacu pada [Keep a Changelog](https://keepachangelog.com/en/
 
 ---
 
+## [1.1.2] - 2026-12-03
+
+### 🐛 Perbaikan Keamanan UTF-8 & Dokumentasi
+- Memperbaiki potensi *panic* pada evaluator operator ternary `?` (`src/lib.rs`) saat karakter sebelum `?` merupakan karakter UTF-8 multi-byte (seperti emoji), dengan pengecekan byte ASCII aman (`expr.as_bytes()[q_idx - 1] != b'?'`).
+- Menambahkan unit test `test_blade_utf8_emoji_in_ternary_and_expressions`.
+- Menyelaraskan `README.md` dengan filosofi PAKEM (*Productivity · Performance · Safety · Simplicity*).
+
 ## [1.1.1] - 2026-12-02
 
 ### 🔄 Pengalihan Jalur Default ke Compiler V2
